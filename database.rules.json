@@ -1,0 +1,80 @@
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null && (auth.token.email === 'raidmaster@mirinae-raid.game' || auth.token.email === 'nam@mirinae-raid.game')",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "raids": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "names": {
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.val() === auth.uid && auth.token.email === $id + '@mirinae-raid.game'"
+      }
+    },
+    "pub": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$f": {
+          ".write": "auth != null && (auth.uid === $uid || auth.uid === $f)",
+          ".validate": "newData.child('id').isString() && ((auth.uid === $f && auth.token.email === newData.child('id').val() + '@mirinae-raid.game' && ((newData.child('s').val() === 0 && !data.exists()) || (newData.child('s').val() === 2 && root.child('friends').child($f).child($uid).child('s').val() === 0))) || (auth.uid === $uid && data.exists() && newData.child('s').val() === 1 && newData.child('id').val() === data.child('id').val()))"
+        }
+      }
+    },
+    "invites": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$f": {
+          ".write": "auth != null && (auth.uid === $uid || (auth.uid === $f && root.child('friends').child($uid).child($f).child('s').val() >= 1))"
+        }
+      }
+    },
+    "users2": {
+      ".read": "auth != null && (auth.token.email === 'raidmaster@mirinae-raid.game' || auth.token.email === 'nam@mirinae-raid.game')",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "raids2": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "pub2": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "invites2": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$f": {
+          ".write": "auth != null && (auth.uid === $uid || (auth.uid === $f && root.child('friends').child($uid).child($f).child('s').val() >= 1))"
+        }
+      }
+    },
+    "fame": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid === $uid || (auth.token.email === 'raidmaster@mirinae-raid.game' || auth.token.email === 'nam@mirinae-raid.game'))",
+        ".validate": "newData.child('id').val() === root.child('users').child($uid).child('id').val() && newData.child('lv').val() === root.child('users').child($uid).child('lvl').val()"
+      }
+    }
+  }
+}
