@@ -16,7 +16,7 @@
     "names": {
       "$id": {
         ".read": "auth != null",
-        ".write": "auth != null && newData.val() === auth.uid && auth.token.email === $id + '@mirinae-raid.game'"
+        ".write": "auth != null && auth.token.email === $id + '@mirinae-raid.game' && (newData.val() === auth.uid || !newData.exists())"
       }
     },
     "pub": {

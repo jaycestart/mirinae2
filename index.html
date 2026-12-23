@@ -326,7 +326,7 @@ function fresh(d){return{frag:0,load:['laser'],v1r:0,ver:8,hz:0,diff:d,stage:0,g
 function save(){if(!G)return;G.ts=Date.now();if(P&&!F&&!RUSH&&!RAID){G.px=Math.round(P.x);G.py=Math.round(P.y);}if(ACC)G.owner=ACC.uid;try{localStorage.setItem(SAVE,JSON.stringify(G));}catch(e){}cloudSave();}
 // 예전 +l 강화에 든 골드와 재료를 골드로 환산
 function oldUp(l){let c=0;for(let i=0;i<Math.min(15,l|0);i++)c+=300*Math.pow(1.4,i)+(i+1)*OLDMAT.ore+(i>=5?i-4:0)*OLDMAT.shard+(i>=13?2:i>=10?1:0)*OLDMAT.core;return Math.round(c);}
-function load(any){try{const g=JSON.parse(localStorage.getItem(SAVE));if(!g||typeof g.stage!=='number')return null;if(!any&&ACC&&g.owner&&g.owner!==ACC.uid)return null;if(!g.ver){g.ver=2;g.best=0;if(g.done){g.done=false;g.rush=true;g.stage=12;}}if(g.ver<3){g.stage=g.done||g.stage>=12?6:Math.ceil(g.stage/2);g.done=false;g.ver=3;}if(g.ver<4){g.best=0;g.ver=4;}if(g.ver<5){if(g.px!=null){g.px=Math.round(g.px*MS);g.py=Math.round(g.py*MS);}g.ver=5;}if(g.ver<7&&g.ver>=1){g.stage=Math.min(g.stage|0,11);g.hz=g.px!=null?zoneAt(g.px,g.py).i:Math.min(g.stage|0,11);}if(g.ver<6){let c=0;for(const k in(g.wr||{})){const d=(g.wr[k]|0)-(WEAPONS[k]?WEAPONS[k].r:0);if(d>0)c+=d*15;}g.mat=g.mat||{};g.mat.ore=(g.mat.ore||0)+c;if(c)g.mig6=c;g.wr={};g.ver=6;}g.ver=Math.max(7,g.ver);const b=fresh(1);for(const k in b)if(g[k]==null)g[k]=b[k];for(const k of['items','up','st'])g[k]=Object.assign(b[k],g[k]);if(!g.fr)g.fr=[0,0,0,0,0];for(const k of(g.weapons||[]))if(!WEAPONS[k]&&OLDW[k]!=null){g.fr[OLDW[k]]=(g.fr[OLDW[k]]||0)+FRAG;g.wref=(g.wref||0)+1;}g.weapons=(g.weapons||[]).filter(k=>WEAPONS[k]);let rf=0;{const it=g.items||{},MV={mega:'cake',rage:'fire',aegis:'bubble',gold2:'coin'};for(const o in MV)if(it[o]){it[MV[o]]=(it[MV[o]]||0)+it[o];}rf+=(it.luck||0)*1500+(it.guard||0)*2500;for(const k in it)if(!ITEMS[k])delete it[k];for(const k in ITEMS)if(it[k]==null)it[k]=0;g.items=it;}if(!g.weapons.includes('laser'))g.weapons.unshift('laser');if(!WEAPONS[g.weapon])g.weapon='laser';g.load=(g.load||[]).filter(k=>g.weapons.includes(k)).slice(0,3);if(!g.load.length)g.load=[g.weapon];if(!g.load.includes(g.weapon))g.weapon=g.load[0];if(g.ver<8||g.fr||g.mat||g.wlv){ // 강화·등급을 없앤 판: 조각은 하나로 합치고 강화에 쓴 것은 골드로 돌려준다
+function load(any){try{const g=JSON.parse(localStorage.getItem(SAVE));if(!g||typeof g.stage!=='number')return null;if(!any&&g.owner&&(ACC?g.owner!==ACC.uid:!localStorage.getItem('pv-acc')))return null;if(!g.ver){g.ver=2;g.best=0;if(g.done){g.done=false;g.rush=true;g.stage=12;}}if(g.ver<3){g.stage=g.done||g.stage>=12?6:Math.ceil(g.stage/2);g.done=false;g.ver=3;}if(g.ver<4){g.best=0;g.ver=4;}if(g.ver<5){if(g.px!=null){g.px=Math.round(g.px*MS);g.py=Math.round(g.py*MS);}g.ver=5;}if(g.ver<7&&g.ver>=1){g.stage=Math.min(g.stage|0,11);g.hz=g.px!=null?zoneAt(g.px,g.py).i:Math.min(g.stage|0,11);}if(g.ver<6){let c=0;for(const k in(g.wr||{})){const d=(g.wr[k]|0)-(WEAPONS[k]?WEAPONS[k].r:0);if(d>0)c+=d*15;}g.mat=g.mat||{};g.mat.ore=(g.mat.ore||0)+c;if(c)g.mig6=c;g.wr={};g.ver=6;}g.ver=Math.max(7,g.ver);const b=fresh(1);for(const k in b)if(g[k]==null)g[k]=b[k];for(const k of['items','up','st'])g[k]=Object.assign(b[k],g[k]);if(!g.fr)g.fr=[0,0,0,0,0];for(const k of(g.weapons||[]))if(!WEAPONS[k]&&OLDW[k]!=null){g.fr[OLDW[k]]=(g.fr[OLDW[k]]||0)+FRAG;g.wref=(g.wref||0)+1;}g.weapons=(g.weapons||[]).filter(k=>WEAPONS[k]);let rf=0;{const it=g.items||{},MV={mega:'cake',rage:'fire',aegis:'bubble',gold2:'coin'};for(const o in MV)if(it[o]){it[MV[o]]=(it[MV[o]]||0)+it[o];}rf+=(it.luck||0)*1500+(it.guard||0)*2500;for(const k in it)if(!ITEMS[k])delete it[k];for(const k in ITEMS)if(it[k]==null)it[k]=0;g.items=it;}if(!g.weapons.includes('laser'))g.weapons.unshift('laser');if(!WEAPONS[g.weapon])g.weapon='laser';g.load=(g.load||[]).filter(k=>g.weapons.includes(k)).slice(0,3);if(!g.load.length)g.load=[g.weapon];if(!g.load.includes(g.weapon))g.weapon=g.load[0];if(g.ver<8||g.fr||g.mat||g.wlv){ // 강화·등급을 없앤 판: 조각은 하나로 합치고 강화에 쓴 것은 골드로 돌려준다
   const f=g.fr.reduce((a,b)=>a+(b||0),0);g.frag=(g.frag||0)+f;
   for(const k in OLDMAT)rf+=((g.mat||{})[k]||0)*OLDMAT[k];
   for(const k in(g.wlv||{}))if(WEAPONS[k]&&!WEAPONS[k].adm)rf+=oldUp(g.wlv[k]);
@@ -1187,18 +1187,25 @@ const ymd=t=>t?new Date(t).toLocaleString('ko-KR',{year:'2-digit',month:'numeric
 const sumG=g=>g?`${(STAGES[g.hz|0]||STAGES[0]).n} · Lv.${g.lvl} · ${DIFF[g.diff]?DIFF[g.diff].n:''}`:'';
 const prog=g=>({stage:g.stage,lvl:g.lvl,diff:g.diff,done:!!g.done,raids:g.raids||0});
 function loadJs(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.appendChild(s);});}
+/* 통합 계정(PLAYVERSE): 로그인 창과 로그인 상태는 포털의 account.js 가 맡는다. 다른 게임에서 로그인했으면 여기서도 로그인돼 있다 */
+const PV_SRC=(/^(jaycestart\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)?'':'https://jaycestart.github.io')+'/playverse/account.js?v=1';
+let pvP=null,pulling=null;
+const pvLoad=()=>window.PV?Promise.resolve():pvP||(pvP=loadJs(PV_SRC).then(()=>{
+  // 로그아웃하기 전에 진행을 계정에 올린다
+  PV.beforeLogout(()=>{const g=load(true);if(ACC&&fb&&g&&g.owner===ACC.uid)return upSave(g);});
+  PV.on(u=>{if(u&&!netP&&!accWait)pvBoot();});}).catch(e=>{pvP=null;throw e;}));
+function pvBoot(){accWait=netInit().catch(()=>{}).then(()=>{accWait=null;if(mode==='title')acctUI();});if(mode==='title')acctUI();}
 function netInit(){
   if(!FB_CONFIG)return Promise.reject(new Error('cfg'));if(netP)return netP;
-  const V='https://www.gstatic.com/firebasejs/10.12.2/';
-  netP=loadJs(V+'firebase-app-compat.js').then(()=>Promise.all([loadJs(V+'firebase-auth-compat.js'),loadJs(V+'firebase-database-compat.js')])).then(()=>{
-    if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);fb={auth:firebase.auth(),db:firebase.database()};
-    return new Promise(ok=>{let first=true;fb.auth.onAuthStateChanged(u=>{
-      ACC=u?{uid:u.uid,id:(u.email||'').split('@')[0].toLowerCase()}:null;if(ACC)friendsOn();else friendsOff();
-      if(u)localStorage.setItem('mr-acc','1');else localStorage.removeItem('mr-acc');
-      if(first){first=false;if(ACC)pullCloud(false).catch(()=>{}).then(ok);else ok();}
-      else if(mode==='title')acctUI();});});
-  });
+  netP=pvLoad().then(()=>PV.init()).then(f=>{fb={auth:f.auth,db:f.db};
+    return new Promise(ok=>{let first=true;PV.on((u,w,old)=>{
+      ACC=u?{uid:u.uid,id:u.id}:null;if(ACC)friendsOn();else friendsOff();
+      if(ACC){pulling=pullCloud(mode!=='play').catch(()=>{});pulling.then(()=>{if(mode==='title')acctUI();if(first){first=false;ok();}});}
+      else if(first){first=false;ok();}else pvOut(old);});});});
   netP.catch(()=>{netP=null;});return netP;}
+// 로그아웃했거나(다른 게임에서 했을 수도 있다) 계정을 지웠을 때
+function pvOut(old){const o=load(true),busy=mode==='play'||!!RAID;if(o&&old&&o.owner===old.uid)localStorage.removeItem(SAVE);sessionStorage.removeItem('mr-skip');cloudDirty=false;G=null;
+  if(busy)location.reload();else{closeDlg();toTitle();}}
 function fbErr(e){const c=(e&&e.code)||'';
   const m={'auth/email-already-in-use':'이미 있는 아이디예요. 다른 아이디를 골라 주세요.','auth/invalid-credential':'아이디나 비밀번호가 틀렸어요.','auth/invalid-login-credentials':'아이디나 비밀번호가 틀렸어요.','auth/wrong-password':'아이디나 비밀번호가 틀렸어요.','auth/user-not-found':'아이디나 비밀번호가 틀렸어요.','auth/weak-password':'비밀번호는 6자 이상이어야 해요.','auth/too-many-requests':'너무 많이 시도했어요. 잠시 뒤에 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.','auth/operation-not-allowed':'아직 로그인 기능이 켜지지 않았어요.','PERMISSION_DENIED':'권한이 없어요.'}[c];
   if(m)return m;if(e&&e.message==='net')return '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.';if(e&&e.message==='cfg')return '온라인 기능을 준비 중이에요.';
@@ -1211,7 +1218,7 @@ function acctUI(){
   else if(accWait)a.textContent='접속 확인 중…';
   else if(ACC)a.innerHTML=`👤 <b>${hx(ACC.id)}</b> · 진행이 계정에 저장돼요`;
   else a.innerHTML='게스트 · 진행은 이 기기에만 저장돼요';
-  $('bAuth').style.display=FB_CONFIG?'':'none';$('bAuth').textContent=ACC?`로그아웃 (${ACC.id})`:'로그인 / 회원가입';
+  $('bAuth').style.display=FB_CONFIG?'':'none';$('bAuth').textContent=ACC?`내 계정 (${ACC.id})`:'로그인 / 회원가입';
   $('bAdmin').style.display=isAdm()?'':'none';
   $('bRaid').style.display=FB_CONFIG?'':'none';$('bFame').style.display=FB_CONFIG?'':'none';$('bFriend').style.display=FB_CONFIG?'':'none';{const n=Object.values(FR).filter(f=>f&&f.s===0).length+INV.length+Object.keys(TRD).length;$('bFriend').textContent=n?`친구 (새 소식 ${n})`:'친구';}
   const g=load();$('bCont').style.display='';$('bCont').textContent=g?'이어하기':'시작하기';$('bRush').style.display=rushOK(g)?'':'none';$('bRush').textContent=g&&g.best?`보스 러시 (${mmss(g.best)})`:'보스 러시';}
@@ -1238,44 +1245,16 @@ function pullCloud(askGuest){const uid=ACC.uid,ref=fb.db.ref('users2/'+uid);
     else if(mine&&(!cg||(lg.ts||0)>(cg.ts||0)))return upSave(lg);
   });}
 
-/* 로그인 · 회원가입 창 */
-function authDlg(tab,after,note){
-  const up=tab==='up',lg=load(true),carry=up&&lg&&!lg.owner&&(lg.stage>0||lg.lvl>1);
-  dialog(up?'회원가입':'로그인',`${note||''}${carry?`<p class="small">이 기기의 진행 상황(<b>${sumG(lg)}</b>)이 새 계정에 그대로 저장돼요.</p>`:''}
-    <input class="tx" id="fId" placeholder="아이디 (영어 소문자·숫자 3~16자)" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="16">
-    <input class="tx" id="fPw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="${up?'new-password':'current-password'}" maxlength="64">
-    ${up?'<input class="tx" id="fPw2" type="password" placeholder="비밀번호 한 번 더" autocomplete="new-password" maxlength="64">':''}
-    <p class="small" id="fMsg" style="color:#ff9a8a;min-height:1.3em;margin:4px 0"></p>
-    <p class="small">${up?'비밀번호는 암호화되어 저장돼서 관리자도 볼 수 없어요. 잊어버리면 되찾을 수 없으니 꼭 기억해 두세요.<br>이미 계정이 있나요? <a href="#" id="fSw">로그인</a>':'계정이 없나요? <a href="#" id="fSw">회원가입</a>'}</p>`,
-    [{t:'취소',ghost:1,fn:()=>after(false)},{t:up?'가입하기':'로그인',p:1,keep:1,fn:()=>go()}],()=>after(false));
-  const msg=t=>{$('fMsg').textContent=t;},btn=$('dBtns').lastChild;
-  $('fSw').onclick=ev=>{ev.preventDefault();closeDlg();authDlg(up?'in':'up',after,note);};
-  for(const id of['fId','fPw','fPw2'])if($(id))$(id).addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();go();}});
-  setTimeout(()=>{try{$('fId').focus();}catch(e){}},50);
-  let busy=false;
-  function go(){if(busy)return;const id=$('fId').value.trim().toLowerCase(),pw=$('fPw').value;
-    if(!/^[a-z0-9_]{3,16}$/.test(id))return msg('아이디는 영어 소문자, 숫자, _ 로 3~16자예요.');
-    if(pw.length<6)return msg('비밀번호는 6자 이상이어야 해요.');
-    if(up&&pw!==$('fPw2').value)return msg('두 비밀번호가 서로 달라요.');
-    if(up&&(id===ADMIN||id===OWNER))return msg('쓸 수 없는 아이디예요.');
-    busy=true;btn.disabled=true;msg('');btn.textContent='잠시만요…';
-    netInit().then(()=>up?fb.auth.createUserWithEmailAndPassword(id+ID_DOM,pw):fb.auth.signInWithEmailAndPassword(id+ID_DOM,pw)).then(cred=>{
-      ACC={uid:cred.user.uid,id};localStorage.setItem('mr-acc','1');
-      if(up){const g=carry?lg:null;const d={id,created:TS(),last:TS()};if(g){g.owner=ACC.uid;putLocal(g);Object.assign(d,prog(g),{save:JSON.stringify(g)});}
-        else{const o=load(true);if(o&&o.owner)localStorage.removeItem(SAVE);}
-        return fb.db.ref('users2/'+ACC.uid).set(d).then(()=>{closeDlg();toast(`환영해요, <b>${hx(id)}</b>!`);after(true);});}
-      closeDlg();return pullCloud(true).then(()=>{toast(`<b>${hx(id)}</b> 로그인!`);after(true);});
-    }).catch(e=>{busy=false;btn.disabled=false;btn.textContent=up?'가입하기':'로그인';msg(fbErr(e).replace(/<[^>]+>/g,''));});}
-}
-function logout(){if(!ACC)return;cloudFlush();const uid=ACC.uid;
-  dialog('로그아웃할까요?','<p>진행 상황은 계정에 저장돼 있어서, 다시 로그인하면 이어서 할 수 있어요.</p>',[{t:'취소',ghost:1,fn:toTitle},{t:'로그아웃',p:1,fn:()=>{
-    const done=()=>{friendsOff();const o=load(true);if(o&&o.owner===uid)localStorage.removeItem(SAVE);fb.auth.signOut().finally(()=>{ACC=null;localStorage.removeItem('mr-acc');sessionStorage.removeItem('mr-skip');G=null;toast('로그아웃했어요');toTitle();});};
-    const g=load(true);if(g&&g.owner===uid)upSave(g).then(done,done);else done();}}],toTitle);}
+/* 로그인 · 회원가입 창: 모든 게임이 함께 쓰는 창을 띄운다 */
+function authDlg(tab,after){mode='dlg';
+  pvLoad().then(()=>PV.open(tab)).then(u=>{if(!u||!ACC)return after(false);Promise.resolve(pulling).then(()=>after(true));},e=>{toast(fbErr(e));after(false);});}
 
+// 로그인을 확인하는 동안 시작을 누르면, 계정 기록을 받은 다음에 시작한다
+{const go=$('bCont').onclick;$('bCont').onclick=()=>{if(!accWait)return go();toast('접속 확인 중…');accWait.then(()=>{if(mode==='title')go();});};}
 /* 이어하기: 게스트면 먼저 회원가입을 권한다 */
 function contFlow(){const g=load();if(!g)return;
   const go=()=>{const n=load();if(!n){toTitle();return;}G=n;P=null;const s=curS();if(G.px!=null)spawnPlayer(G.px,G.py);else spawnPlayer(s.x,s.y);lastZone=null;begin();};
-  if(!FB_CONFIG||ACC||accWait||sessionStorage.getItem('mr-skip')){go();return;}
+  if(!FB_CONFIG||ACC||sessionStorage.getItem('mr-skip')){go();return;}
   dialog('이 상태로 회원가입할까요?',`<p>지금 진행 상황(<b>${sumG(g)}</b>)은 이 기기에만 저장돼 있어요.</p><p>회원가입하면 이 상태 그대로 계정에 저장돼서, 다른 기기에서 로그인해도 이어서 할 수 있어요.</p><p class="small">회원가입을 안 해도 이 기기에서는 계속 저장돼요.</p>`,
     [{t:'그냥 이어하기',ghost:1,fn:()=>{sessionStorage.setItem('mr-skip','1');go();}},{t:'로그인',ghost:1,fn:()=>authDlg('in',ok=>ok?go():toTitle())},{t:'회원가입',p:1,fn:()=>authDlg('up',ok=>ok?go():toTitle())}],toTitle);}
 
@@ -1635,14 +1614,14 @@ function frRemove(u){const f=FR[u];Promise.all([frRef.child(u).remove(),fb.db.re
 
 $('bRaid').onclick=()=>{if(!FB_CONFIG){toast('온라인 기능을 준비 중이에요');return;}
   const go=()=>needLogin(()=>raidHome());if(accWait){toast('접속 확인 중…');accWait.then(go);}else netInit().then(go,e=>toast(fbErr(e)));};
-$('bAuth').onclick=()=>{const go=()=>{if(ACC)logout();else authDlg('in',()=>toTitle());};if(accWait)accWait.then(go);else netInit().then(go,e=>toast(fbErr(e)));};
+$('bAuth').onclick=()=>{const go=()=>{if(ACC)PV.open();else authDlg('in',()=>toTitle());};if(accWait)accWait.then(go);else netInit().then(go,e=>toast(fbErr(e)));};
 $('bAdmin').onclick=()=>{if(isAdm())adminDlg();};
 $('bFame').onclick=()=>{$('title').classList.remove('on');needLogin(()=>fameDlg(toTitle));};
 $('bFriend').onclick=()=>{if(!FB_CONFIG)return;const go=()=>friendsDlg(false,toTitle);if(accWait){toast('접속 확인 중…');accWait.then(go);}else netInit().then(go,e=>toast(fbErr(e)));};
 
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;try{update(dt);render(dt);}catch(err){console.error(err);}requestAnimationFrame(frame);}
-if(FB_CONFIG&&localStorage.getItem('mr-acc'))accWait=netInit().catch(()=>{}).then(()=>{accWait=null;if(mode==='title')acctUI();});
+if(FB_CONFIG&&localStorage.getItem('mr-acc'))localStorage.setItem('pv-acc','1');if(FB_CONFIG){if(localStorage.getItem('pv-acc'))pvBoot();else pvLoad().catch(()=>{});}
 toTitle();requestAnimationFrame(frame);
 </script>
 </body>
