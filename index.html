@@ -1187,8 +1187,8 @@ const ymd=t=>t?new Date(t).toLocaleString('ko-KR',{year:'2-digit',month:'numeric
 const sumG=g=>g?`${(STAGES[g.hz|0]||STAGES[0]).n} · Lv.${g.lvl} · ${DIFF[g.diff]?DIFF[g.diff].n:''}`:'';
 const prog=g=>({stage:g.stage,lvl:g.lvl,diff:g.diff,done:!!g.done,raids:g.raids||0});
 function loadJs(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.appendChild(s);});}
-/* 통합 계정(PLAYVERSE): 로그인 창과 로그인 상태는 포털의 account.js 가 맡는다. 다른 게임에서 로그인했으면 여기서도 로그인돼 있다 */
-const PV_SRC=(/^(jaycestart\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)?'':'https://jaycestart.github.io')+'/playverse/account.js?v=1';
+/* 통합 계정(RIFTARC): 로그인 창과 로그인 상태는 포털의 account.js 가 맡는다. 다른 게임에서 로그인했으면 여기서도 로그인돼 있다 */
+const PV_SRC=(/^(jaycestart\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)?'':'https://jaycestart.github.io')+'/riftarc/account.js?v=1';
 let pvP=null,pulling=null;
 const pvLoad=()=>window.PV?Promise.resolve():pvP||(pvP=loadJs(PV_SRC).then(()=>{
   // 로그아웃하기 전에 진행을 계정에 올린다
