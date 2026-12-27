@@ -552,7 +552,7 @@ function updFight(dt){F.t+=dt;
     else reward(st);
   }}
 function nextWave(){F.wave++;const w=F.st.w[F.wave];for(const k in w)for(let i=0;i<w[k];i++){const[x,y]=arenaPos();spawn(k,x,y,.9);}toast(`웨이브 ${F.wave+1} / ${F.st.w.length}`);}
-function winFight(){F.state='clear';F.t=0;ebul=[];beams=[];zones=[];for(const e of ents)if(!e.dead)kill(e,true);ents=[];}
+function winFight(){if(F.boss&&F.st){const i=BKEYS.indexOf(F.st.boss),d=F.st.cd??G.diff??0;window.PV&&PV.play&&PV.play({w:1,v:(i<0?300:(i+1)*10)*(d+1)})}F.state='clear';F.t=0;ebul=[];beams=[];zones=[];for(const e of ents)if(!e.dead)kill(e,true);ents=[];}
 function reward(st){
   const gold=Math.round((70+40*st.tier)*stat().gold),first=st.i>=G.stage;G.gold+=gold;G.stage=Math.max(G.stage,st.i+1);
   let head=`<p>전투 보상: 골드 <b style="color:#ffd27a">${gold}</b></p>`;
