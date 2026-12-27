@@ -69,6 +69,14 @@
   table.k{border-collapse:collapse;width:100%}
   table.k td{padding:4px 6px;border-bottom:1px solid #30285e}
 .frow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;margin:4px 0;background:#1c1440;border-radius:8px}.frow button{padding:5px 12px;font-size:13px;margin-left:4px}
+  /* 휴대폰·태블릿: 손가락으로 누르기 좋은 크기와 배치 */
+  button,.card{touch-action:manipulation}#title{align-items:flex-start}#title .wrap{margin:auto}.tc #title{flex-direction:column;align-items:center;justify-content:flex-start}.tc #title h1{white-space:nowrap}.panel{overscroll-behavior:contain}
+  .tc .keys{display:none}.tc button{min-height:46px}.tc #acc{position:static;flex:none;margin:12px 12px 0}.tc #acc:empty{display:none}
+  .tc #title .wrap{padding:14px 10px 24px}.tc .frow button{padding:8px 14px}.tc input[type=checkbox]{width:24px;height:24px;vertical-align:middle}.tc .panel label{display:inline-block;padding:9px 0}
+  .tc .btns{position:sticky;bottom:-20px;background:#0c0b20;margin:12px -24px -20px;padding:10px 24px 14px;border-top:1px solid #30285e}
+  .tc #bar button{min-width:48px;height:48px;padding:0 11px;font-size:14px}.tc #tb{bottom:68px;gap:7px}.tc #tb button{width:62px;height:62px;font-size:13px}.tc #tb{width:210px}
+  @media (max-width:640px){.tc #bar{left:10px;display:grid!important;grid-template-columns:repeat(4,1fr)}.tc #bar[style*="none"]{display:none!important}.tc #tb{bottom:124px}.tc .panel{padding:16px 14px;width:96vw}.tc .btns{margin:12px -14px -16px;padding:10px 14px 12px;bottom:-16px}.tc .btns button{flex:1 1 auto}.tc .panel p{word-break:keep-all}}
+  @media (max-height:480px) and (orientation:landscape){.tc #title .col{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:460px;max-width:92vw;margin:0 auto}.tc #title .col button{margin:0;width:auto}.tc #title .col button[style*="none"]{display:none}.tc .panel{max-height:94vh;padding:14px 20px;width:min(760px,94vw)}.tc .btns{margin:10px -20px -14px;padding:8px 20px 10px;bottom:-14px}.tc #toast{top:20%}}
 </style>
 </head>
 <body>
@@ -86,7 +94,7 @@
     <button id="bAdmin" class="ghost">사용자 목록 (관리자)</button>
     <button id="bHelp" class="ghost">조작법</button>
   </div>
-  <div class="small" style="margin-top:16px"><kbd>Enter</kbd> 시작 · <kbd>WASD</kbd> 이동 · <kbd>Space</kbd> 자동 조준 발사 · 마우스 없이도 OK</div>
+  <div class="small keys" style="margin-top:16px"><kbd>Enter</kbd> 시작 · <kbd>WASD</kbd> 이동 · <kbd>Space</kbd> 자동 조준 발사 · 마우스 없이도 OK</div>
 </div></div>
 <div id="dlg" class="ov"><div class="panel"><h2 id="dT"></h2><div id="dB"></div><div class="btns" id="dBtns"></div></div></div>
 <div id="bar">
@@ -377,9 +385,13 @@ cv.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=
 cv.addEventListener('mousedown',e=>{if(e.button===0){if(mapOpen){mapOpen=false;return;}mouse.x=e.clientX;mouse.y=e.clientY;mouse.down=true;}});
 addEventListener('mouseup',()=>mouse.down=false);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-let touch=matchMedia('(pointer:coarse)').matches,aim=null;const joy={id:null,ox:0,oy:0,x:0,y:0};
+let touch=false,aim=null;
+// 터치 기기면 단추와 안내 글을 손가락용으로, 키보드를 쓰면 다시 키보드용으로 바꾼다
+function setTouch(v){if(touch===v)return;touch=v;document.body.classList.toggle('tc',v);document.querySelectorAll('#bar button').forEach(b=>{b._t=b._t||b.textContent;b.textContent=v?b._t.replace(/ [A-Z]$/,''):b._t;});if(mode==='play')$('tb').style.display=v?'flex':'none';}
+addEventListener('touchstart',()=>setTouch(true),{passive:true,capture:true});addEventListener('keydown',()=>{if(mode==='play')setTouch(false);});
+const joy={id:null,ox:0,oy:0,x:0,y:0};
 function joyV(){if(joy.id===null)return[0,0];const dx=joy.x-joy.ox,dy=joy.y-joy.oy,l=Math.hypot(dx,dy);if(l<8)return[0,0];const k=Math.min(1,l/55)/l;return[dx*k,dy*k];}
-cv.addEventListener('touchstart',e=>{e.preventDefault();touch=true;if(mode==='play')$('tb').style.display='flex';if(mapOpen){mapOpen=false;return;}
+cv.addEventListener('touchstart',e=>{e.preventDefault();if(mapOpen){mapOpen=false;return;}
   for(const t of e.changedTouches){if(t.clientX<W*.5&&joy.id===null){joy.id=t.identifier;joy.ox=joy.x=t.clientX;joy.oy=joy.y=t.clientY;}else if(aim===null)aim=t.identifier;}},{passive:false});
 cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===joy.id){joy.x=t.clientX;joy.y=t.clientY;}},{passive:false});
 const tEnd=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id)joy.id=null;if(t.identifier===aim)aim=null;}};
@@ -389,7 +401,8 @@ document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>{b.blur();if(m
 
 /* ---------- 창 ---------- */
 let dlgEsc=null,dlgAt=0;
-function dialog(title,html,btns,esc){mode='dlg';mouse.down=false;aim=null;joy.id=null;dlgAt=performance.now();$('dT').innerHTML=title;$('dT').dataset.lobby='';$('dT').dataset.fr='';$('dB').innerHTML=html;const bb=$('dBtns');bb.innerHTML='';
+const noKeys=h=>h.replace(/\([A-Z]\)/g,'').replace(/ \((?:<kbd>\d<\/kbd> ?)+\)/g,'').replace('전투 중 <kbd>E</kbd>로도 교체','전투 중 무기 단추로도 교체').replace('전투 중 <kbd>E</kbd>로 이 셋을','전투 중 무기 단추로 이 셋을').replace('숫자 키로 전투 중에도 바로 쓸 수 있어요','우유와 사탕은 전투 화면 단추로도 바로 쓸 수 있어요').replace(/<kbd>\d<\/kbd> /g,'').replace(/(<b>)\d\. /g,'$1');
+function dialog(title,html,btns,esc){if(touch&&html!==THELP)html=noKeys(html);mode='dlg';mouse.down=false;aim=null;joy.id=null;dlgAt=performance.now();$('dT').innerHTML=title;$('dT').dataset.lobby='';$('dT').dataset.fr='';$('dB').innerHTML=html;const bb=$('dBtns');bb.innerHTML='';
   btns.forEach(b=>{const el=document.createElement('button');el.textContent=b.t;if(b.ghost)el.className='ghost';if(b.p)el.dataset.p='1';el.onclick=()=>{if(!b.keep)closeDlg();b.fn&&b.fn();};bb.appendChild(el);});
   dlgEsc=esc?()=>{closeDlg();esc();}:null;$('dlg').classList.add('on');$('dlg').firstElementChild.scrollTop=0;}
 function closeDlg(){$('dlg').classList.remove('on');if(mode==='dlg')mode=$('title').classList.contains('on')?'title':'play';dlgEsc=null;}
@@ -407,7 +420,8 @@ const HELP=`<table class="k">
 <tr><td><kbd>M</kbd> <kbd>Esc</kbd></td><td>지도 · 메뉴</td></tr>
 <tr><td>휴대폰·태블릿</td><td>왼쪽을 끌어 이동, 오른쪽을 누르고 있으면 자동 조준 발사</td></tr></table>
 <p>사냥터마다 잡몹이 떠돌아다녀요. 높은 사냥터일수록 잡몹 종류가 많아지고 보상도 커요. 레벨이 3 오를 때마다 <b>보상 카드</b>를 골라요. 두목은 <b>보스 도전(H)</b>에서 원할 때 잡고, 얻은 조각으로 <b>무기(C)</b>를 새로 열어요. 무기마다 세기는 비슷하고 능력이 달라요.</p>`;
-function openHelp(back){dialog('조작법',HELP,[{t:'확인',fn:back}],back||(()=>{}));}
+const THELP='<table class="k">'+[['왼쪽 화면 밀기','이동'],['오른쪽 화면 누르기','가장 가까운 적을 자동 조준해서 발사 (꾹 누르면 계속)'],['대시','잠깐 무적! 탄막을 뚫고 지나갈 수 있어요'],['둥근 무기 단추','장착 칸의 무기 3개를 돌아가며 바꾸기'],['우유 · 사탕','은하수 우유와 번개 사탕 쓰기. 다른 아이템은 가방에서 써요'],['사냥터','내 레벨에 맞는 곳으로 바로 이동'],['보스','두목과 난이도를 골라 원할 때 싸워요'],['무기 · 가방 · 상점 · 스킨','아래 단추로 열어요'],['지도 · 메뉴','지도는 화면을 누르면 닫혀요']].map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td></tr>`).join('')+'</table>';
+function openHelp(back){dialog('조작법',touch?THELP:HELP,[{t:'확인',fn:back}],back||(()=>{}));}
 function openPause(){dialog('잠시 멈춤',`<p class="small">계정: ${typeof ACC!=='undefined'&&ACC?`<b>${hx(ACC.id)}</b>${isAdm()?' <b style="color:#ffb23c">(관리자)</b>':''}`:'게스트 (로그인 안 함 — 처음 화면에서 로그인)'}</p><p>${RUSH?'보스 러시 '+(RUSH.i+1)+' / '+BKEYS.length:'지금 사냥터: <b>'+curS().n+'</b> ('+lvTxt(curS())+')'}</p><p class="small">난이도 ${DF().n} · 레벨 ${G.lvl} · 처치 ${G.st.kills} · 최고 콤보 ${G.st.combo}</p>`,[
   ...(isAdm()?[{t:'관리자 도구',ghost:1,fn:()=>admTools(openPause)}]:[]),{t:'사냥터',ghost:1,fn:()=>openHunt(openPause)},{t:'스킨',ghost:1,fn:()=>openSkins(openPause)},{t:'친구',ghost:1,fn:()=>friendsDlg(false,openPause)},{t:'조작법',ghost:1,fn:()=>openHelp(openPause)},{t:muted?'소리 켜기':'소리 끄기',ghost:1,fn:()=>{muted=!muted;openPause();}},{t:'처음 화면',ghost:1,fn:()=>{save();toTitle();}},{t:'계속하기'}],()=>{});}
 function openHunt(back){back=back||(()=>{});if(F||RUSH||(RAID&&RAID.on)){toast('지금은 사냥터를 옮길 수 없어요');return;}
@@ -1143,7 +1157,7 @@ function hud(){
   else if(F){label(`${F.st.n} — 웨이브 ${Math.max(1,F.wave+1)} / ${F.st.w.length}`,cx,top+20,'#ffe08a',16);label(`남은 적 ${ents.length}`,cx,top+40,'#fff',13);}
   else if(!RUSH&&!(RAID&&RAID.on)){const z=curS();label(`${z.dg?'[던전] ':''}${z.n} · 권장 ${lvTxt(z)}`,cx,top+20,z.col,16);label(`주변 적 ${ents.length}`,cx,top+40,'#fff',12);}
   if(RUSH)label(`보스 러시 ${Math.min(BKEYS.length,RUSH.i+1)} / ${BKEYS.length} · ${mmss(RUSH.t)}`,cx,top+60,'#ffd27a',14);
-  if(combo>2){label(`${combo} 콤보`,W-(nar?60:110),nar?150:230,'#ffd23c',Math.min(34,18+combo*.4));}
+  if(combo>2){label(`${combo} 콤보`,touch?70:W-(nar?60:110),touch?(W<640?190:160):nar?150:230,'#ffd23c',Math.min(34,18+combo*.4));}
   if(F&&F.state==='intro'&&F.boss){const cx=W/2,b=BOSSES[F.st.boss],k=clamp(F.t*3,0,1);ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,H/2-70*k,W,140*k);ctx.fillStyle=b.col;ctx.fillRect(0,H/2-70*k,W,4);ctx.fillRect(0,H/2+70*k-4,W,4);if(k===1){label('두목 출현',cx,H/2-42,Math.floor(F.t*6)%2?'#ff5050':'#fff',17);label(b.n,cx,H/2+14,b.col,Math.min(44,W/10));label(b.t,cx,H/2+46,'#fff',15);}}
   if(F&&F.state==='clear')label(F.boss?'격파!':'돌파!',W/2,H/2-60,'#ffd23c',Math.min(72,W/7));
   const sk=[['대시','Shift',P.d/(1.6*s.cool),1,14]];
@@ -1154,8 +1168,8 @@ function hud(){
   if(!RUSH&&!RAID){const S=nar?84:150,x=W-S/2-10,y=S/2+10,c=S/(2*5600*MS);ctx.save();circ(x,y,S/2,'rgba(0,0,0,.75)');ctx.clip();ctx.globalAlpha=.8;const gs=S*GE/(5600*MS);ctx.drawImage(glow,x-gs/2,y-gs/2,gs,gs);ctx.globalAlpha=1;circ(x+P.x*c,y+P.y*c,3,'#fff');ctx.restore();circ(x,y,S/2,null,'#6a4a9a',2);}
 }
 function bigMap(){ctx.fillStyle='rgba(3,1,12,.93)';ctx.fillRect(0,0,W,H);const S=Math.min(W-20,H-110),cx=W/2,cy=H/2+8,c=S/(2*5300*MS),gs=S*GE/(5300*MS);ctx.save();ctx.beginPath();ctx.arc(cx,cy,S/2,0,TAU);ctx.clip();ctx.globalAlpha=.75;ctx.drawImage(glow,cx-gs/2,cy-gs/2,gs,gs);ctx.restore();
-  {const z=curS();label(`${z.dg?'[던전] ':''}${z.n} — 권장 ${lvTxt(z)}`,cx,34,z.col,20);label('사냥터는 G 키로 옮겨요',cx,58,'#b8b0d8',12);circ(cx+z.x*c,cy+z.y*c,6,null,'#7dffb0',2);}
-  circ(cx+P.x*c,cy+P.y*c,5,'#fff','#4fa3ff',3);label('아무 키나 누르면 닫혀요',cx,H-14,'#998fc0',12);}
+  {const z=curS();label(`${z.dg?'[던전] ':''}${z.n} — 권장 ${lvTxt(z)}`,cx,34,z.col,20);label(touch?'사냥터 단추로 다른 곳에 갈 수 있어요':'사냥터는 G 키로 옮겨요',cx,58,'#b8b0d8',12);circ(cx+z.x*c,cy+z.y*c,6,null,'#7dffb0',2);}
+  circ(cx+P.x*c,cy+P.y*c,5,'#fff','#4fa3ff',3);label(touch?'화면을 누르면 닫혀요':'아무 키나 누르면 닫혀요',touch?70:cx,touch?90:H-14,'#998fc0',12);}
 
 /* ---------- 시작 ---------- */
 function toTitle(){if(RAID)raidCleanup();CH=null;mode='title';mapOpen=false;F=null;RUSH=null;$('bar').style.display=$('tb').style.display='none';$('title').classList.add('on');acctUI();}
@@ -1622,7 +1636,7 @@ $('bFriend').onclick=()=>{if(!FB_CONFIG)return;const go=()=>friendsDlg(false,toT
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;try{update(dt);render(dt);}catch(err){console.error(err);}requestAnimationFrame(frame);}
 if(FB_CONFIG&&localStorage.getItem('mr-acc'))localStorage.setItem('pv-acc','1');if(FB_CONFIG){if(localStorage.getItem('pv-acc'))pvBoot();else pvLoad().catch(()=>{});}
-toTitle();requestAnimationFrame(frame);
+if(matchMedia('(hover:none) and (pointer:coarse)').matches)setTouch(true);toTitle();requestAnimationFrame(frame);
 </script>
 </body>
 </html>
